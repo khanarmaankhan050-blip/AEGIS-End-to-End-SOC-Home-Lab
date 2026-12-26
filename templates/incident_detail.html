@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="header">
+  <div><h1>{{ inc.incident_uid }} — {{ inc.title }}</h1><div class="sub">Created: {{ inc.created_at[:19] }}</div></div>
+  <a class="btn btn-sec" href="/incidents">Back to Incidents</a>
+</div>
+<div class="card">
+  <h2>Update Status &amp; Verdict</h2>
+  <form method="post" style="display:grid; gap:10px; max-width:600px">
+    <input type="hidden" name="action" value="update">
+    <div style="display:flex; gap:10px">
+      <select name="status">
+        {% for s in ['NEW','TRIAGED','INVESTIGATING','ESCALATED','RESOLVED','CLOSED'] %}
+        <option value="{{ s }}" {{ 'selected' if inc.status==s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <select name="verdict">
+        {% for v in ['UNCLASSIFIED','TRUE_POSITIVE','FALSE_POSITIVE'] %}
+        <option value="{{ v }}" {{ 'selected' if inc.verdict==v }}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <textarea name="containment_notes" rows="3" placeholder="Containment &amp; remediation notes...">{{ inc.containment_notes or '' }}</textarea>
+    <button class="btn" type="submit" style="width:fit-content">Save Update</button>
+  </form>
+</div>
+{% if alert %}
+<div class="card">
+  <h2>Linked Alert Evidence (#{{ alert.id }})</h2>
+  <pre>{{ alert.raw_event }}</pre>
+</div>
+{% endif %}
+<div class="card">
+  <h2>Investigation Notes</h2>
+  <form method="post" style="display:flex; gap:10px; margin-bottom:12px">
+    <input type="hidden" name="action" value="add_note">
+    <input type="text" name="note" placeholder="Add analyst note..." style="flex:1">
+    <button class="btn" type="submit">Add Note</button>
+  </form>
+  {% for n in notes %}
+  <div style="border-top:1px solid var(--border); padding:8px 0; font-size:13px">
+    <span style="color:var(--muted); font-size:11px">{{ n.created_at[:19] }} · {{ n.author }}</span>
+    <div>{{ n.note }}</div>
+  </div>
+  {% else %}
+  <div style="color:var(--muted); font-size:13px">No notes yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

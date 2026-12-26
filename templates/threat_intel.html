@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .aegis-header { margin-bottom: 24px; }
+  .aegis-header h1 { font-size: 26px; font-weight: 700; color: #f8fafc; margin: 0 0 6px 0; }
+  .aegis-header p { font-size: 14px; color: #94a3b8; margin: 0; }
+
+  .aegis-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .aegis-card-title { font-size: 16px; font-weight: 600; color: #f1f5f9; margin: 0 0 12px 0; }
+
+  .aegis-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .aegis-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+  .aegis-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .aegis-input, .aegis-select {
+    background: #020617;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #f8fafc;
+    padding: 10px 14px;
+    font-size: 14px;
+    outline: none;
+  }
+  .aegis-input { flex: 1; min-width: 240px; }
+  .aegis-input:focus, .aegis-select:focus { border-color: #38bdf8; }
+
+  .aegis-btn {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.15s ease;
+  }
+  .aegis-btn:hover { opacity: 0.88; }
+  .aegis-btn-primary { background: #38bdf8; color: #020617; }
+  .aegis-btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+
+  .aegis-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .badge-red { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .badge-amber { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .badge-green { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+  .badge-blue { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35); }
+  .badge-purple { background: rgba(168,85,247,0.18); color: #c084fc; border: 1px solid rgba(168,85,247,0.35); }
+  .badge-slate { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+
+  .aegis-code {
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12.5px;
+    color: #34d399;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 10px 0 12px 0;
+  }
+  .aegis-code-amber { color: #fbbf24; }
+
+  .aegis-table-wrap { overflow-x: auto; }
+  .aegis-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .aegis-table th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #94a3b8;
+    border-bottom: 1px solid #1e293b;
+    background: #0b1220;
+  }
+  .aegis-table td {
+    padding: 13px 14px;
+    color: #e2e8f0;
+    border-bottom: 1px solid #1e293b;
+  }
+  .aegis-table tr:hover td { background: rgba(30,41,59,0.45); }
+
+  .aegis-row-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .aegis-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .aegis-desc { color: #94a3b8; font-size: 13.5px; margin: 4px 0 10px 0; }
+  .aegis-mono { font-family: Consolas, Monaco, monospace; color: #38bdf8; }
+  .aegis-muted { color: #64748b; font-size: 12px; }
+  .aegis-kv-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 6px; }
+  .aegis-kv-value { font-family: Consolas, Monaco, monospace; font-size: 14px; color: #f8fafc; font-weight: 600; }
+</style>
+
+<div class="aegis-header">
+  <h1>Threat Intelligence</h1>
+  <p>IOC reputation lookup &amp; local enrichment cache (VirusTotal / AbuseIPDB API ready)</p>
+</div>
+
+<div class="aegis-card">
+  <h2 class="aegis-card-title">Check &amp; Cache New IOC</h2>
+  <form method="POST" class="aegis-form">
+    <input type="text" name="ioc" class="aegis-input" placeholder="Enter IP, Domain, or Hash (e.g. 1.1.1.1 or suspicious-c2.local)" required>
+    <select name="ioc_type" class="aegis-select">
+      <option value="IP">IP Address</option>
+      <option value="DOMAIN">Domain</option>
+      <option value="MD5">MD5 Hash</option>
+      <option value="SHA256">SHA256 Hash</option>
+    </select>
+    <button type="submit" class="aegis-btn aegis-btn-primary">Lookup IOC</button>
+  </form>
+</div>
+
+<div class="aegis-card" style="padding:0; overflow:hidden;">
+  <div style="padding:16px 20px; border-bottom:1px solid #1e293b;">
+    <h2 class="aegis-card-title" style="margin:0;">Cached IOC Reputation ({{ iocs|length }})</h2>
+  </div>
+  <div class="aegis-table-wrap">
+    <table class="aegis-table">
+      <thead>
+        <tr>
+          <th>IOC Indicator</th>
+          <th>Type</th>
+          <th>Verdict</th>
+          <th>Risk Score</th>
+          <th>Source</th>
+          <th>Notes</th>
+          <th>Checked At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in iocs %}
+        <tr>
+          <td class="aegis-mono">{{ row.ioc }}</td>
+          <td><span class="aegis-badge badge-slate">{{ row.ioc_type }}</span></td>
+          <td>
+            {% if row.verdict == 'MALICIOUS' %}
+              <span class="aegis-badge badge-red">{{ row.verdict }}</span>
+            {% elif row.verdict == 'SUSPICIOUS' %}
+              <span class="aegis-badge badge-amber">{{ row.verdict }}</span>
+            {% else %}
+              <span class="aegis-badge badge-green">{{ row.verdict }}</span>
+            {% endif %}
+          </td>
+          <td><strong>{{ row.score }}/100</strong></td>
+          <td class="aegis-muted">{{ row.source }}</td>
+          <td>{{ row.notes }}</td>
+          <td class="aegis-muted">{{ row.checked_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

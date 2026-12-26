@@ -1,0 +1,122 @@
+[
+  {
+    "id": "RULE-001",
+    "name": "Suspicious PowerShell Execution",
+    "severity": "HIGH",
+    "color": 15158332,
+    "mitre_id": "T1059.001",
+    "validated": false,
+    "telemetry": "Sysmon EventCode 1",
+    "query": "search index=main source=\"WinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*powershell.exe\" (CommandLine=\"*Bypass*\" OR CommandLine=\"*-enc*\" OR CommandLine=\"*-EncodedCommand*\" OR CommandLine=\"*Hidden*\") NOT (CommandLine=\"*Microsoft.VisualStudioCode*\" OR CommandLine=\"*C:\\Microsoft VS Code*\") | table _time User ParentImage CommandLine | sort - _time"
+  },
+  {
+    "id": "RULE-002",
+    "name": "Obfuscated PowerShell Script Block (4104)",
+    "severity": "CRITICAL",
+    "color": 15548997,
+    "mitre_id": "T1059.001",
+    "validated": true,
+    "telemetry": "PowerShell Operational EventCode 4104",
+    "query": "search index=main source=\"WinEventLog:Microsoft-Windows-PowerShell/Operational\" EventCode=4104 (Message=\"*Invoke-Expression*\" OR Message=\"*IEX*\" OR Message=\"*FromBase64String*\" OR Message=\"*DownloadString*\") | table _time ComputerName Message | sort - _time"
+  },
+  {
+    "id": "RULE-003",
+    "name": "Windows Defender Malware Alert (1116/1117)",
+    "severity": "CRITICAL",
+    "color": 10038562,
+    "mitre_id": "T1204",
+    "validated": false,
+    "telemetry": "Windows Defender Operational 1116/1117",
+    "query": "search index=main source=\"WinEventLog:Microsoft-Windows-Windows Defender/Operational\" (EventCode=1116 OR EventCode=1117) | table _time ComputerName EventCode Message | sort - _time"
+  },
+  {
+    "id": "RULE-004",
+    "name": "Scheduled Task Persistence (schtasks)",
+    "severity": "MEDIUM",
+    "color": 15105570,
+    "mitre_id": "T1053.005",
+    "validated": false,
+    "telemetry": "Sysmon EventCode 1",
+    "query": "search index=main source=\"WinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1 Image=\"*schtasks.exe\" CommandLine=\"*/create*\" | table _time User ParentImage CommandLine | sort - _time"
+  },
+  {
+    "id": "RULE-005",
+    "name": "New Local User Created (4720)",
+    "severity": "HIGH",
+    "color": 10038562,
+    "mitre_id": "T1136.001",
+    "validated": false,
+    "telemetry": "Windows Security EventCode 4720",
+    "query": "search index=main source=\"WinEventLog:Security\" EventCode=4720 | table _time TargetUserName SubjectUserName | sort - _time"
+  },
+  {
+    "id": "RULE-006",
+    "name": "Brute Force Failed Logins (4625)",
+    "severity": "MEDIUM",
+    "color": 16776960,
+    "mitre_id": "T1110",
+    "validated": false,
+    "telemetry": "Windows Security EventCode 4625",
+    "query": "search index=main source=\"WinEventLog:Security\" EventCode=4625 | stats count max(_time) as last_seen by TargetUserName IpAddress | where count >= 5"
+  },
+  {
+    "id": "RULE-007",
+    "name": "Windows Security Log Cleared (1102)",
+    "severity": "CRITICAL",
+    "color": 15548997,
+    "mitre_id": "T1070.001",
+    "validated": false,
+    "telemetry": "Windows Security EventCode 1102",
+    "query": "search index=main source=\"WinEventLog:Security\" EventCode=1102 | table _time ComputerName SubjectUserName Message | sort - _time"
+  },
+  {
+    "id": "RULE-008",
+    "name": "Administrator Group Modification (4732)",
+    "severity": "HIGH",
+    "color": 15158332,
+    "mitre_id": "T1098",
+    "validated": false,
+    "telemetry": "Windows Security EventCode 4732",
+    "query": "search index=main source=\"WinEventLog:Security\" EventCode=4732 (TargetUserName=\"*Administrators*\" OR Message=\"*Administrators*\") | table _time ComputerName SubjectUserName MemberName TargetUserName | sort - _time"
+  },
+  {
+    "id": "RULE-009",
+    "name": "Scheduled Task Created (4698)",
+    "severity": "MEDIUM",
+    "color": 15105570,
+    "mitre_id": "T1053.005",
+    "validated": false,
+    "telemetry": "Windows Security EventCode 4698",
+    "query": "search index=main source=\"WinEventLog:Security\" EventCode=4698 | table _time ComputerName SubjectUserName TaskName | sort - _time"
+  },
+  {
+    "id": "RULE-010",
+    "name": "Scheduled Task Modified (4702)",
+    "severity": "MEDIUM",
+    "color": 15105570,
+    "mitre_id": "T1053.005",
+    "validated": false,
+    "telemetry": "Windows Security EventCode 4702",
+    "query": "search index=main source=\"WinEventLog:Security\" EventCode=4702 | table _time ComputerName SubjectUserName TaskName | sort - _time"
+  },
+  {
+    "id": "RULE-011",
+    "name": "Successful Login After Multiple Failures (4625->4624)",
+    "severity": "HIGH",
+    "color": 15158332,
+    "mitre_id": "T1110.001",
+    "validated": false,
+    "telemetry": "Windows Security 4625 + 4624",
+    "query": "search index=main source=\"WinEventLog:Security\" (EventCode=4625 OR EventCode=4624) | stats count(eval(EventCode==4625)) as fail_count count(eval(EventCode==4624)) as success_count max(_time) as last_seen by TargetUserName IpAddress | where fail_count >= 5 AND success_count >= 1"
+  },
+  {
+    "id": "RULE-012",
+    "name": "Suspicious Outbound Network Connection (Sysmon 3)",
+    "severity": "MEDIUM",
+    "color": 3447003,
+    "mitre_id": "T1071",
+    "validated": false,
+    "telemetry": "Sysmon EventCode 3",
+    "query": "search index=main source=\"WinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=3 (DestinationPort=4444 OR DestinationPort=1337 OR DestinationPort=9001 OR DestinationPort=8081) | table _time ComputerName User Image DestinationIp DestinationPort | sort - _time"
+  }
+]

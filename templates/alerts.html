@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="header"><div><h1>Security Alerts</h1><div class="sub">Persistent alerts ingested from Splunk</div></div></div>
+<form class="filter-bar" method="get">
+  <input type="text" name="q" placeholder="Search rule, host, user..." value="{{ f_q }}">
+  <select name="severity">
+    <option value="">All Severities</option>
+    {% for s in ['CRITICAL','HIGH','MEDIUM','LOW'] %}
+    <option value="{{ s }}" {{ 'selected' if f_severity==s }}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn btn-sec" href="/alerts">Reset</a>
+</form>
+<div class="card">
+  <table>
+    <thead><tr><th>ID</th><th>Time</th><th>Severity</th><th>Rule</th><th>Host</th><th>MITRE</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for a in alerts %}
+      <tr>
+        <td>#{{ a.id }}</td>
+        <td>{{ a.timestamp[:19] }}</td>
+        <td><span class="badge b-{{ a.severity }}">{{ a.severity }}</span></td>
+        <td>{{ a.rule_name }}</td>
+        <td>{{ a.hostname or '—' }}</td>
+        <td>{{ a.mitre_id or '—' }}</td>
+        <td>{{ a.status }}</td>
+        <td>
+          <form method="post" action="/alerts/{{ a.id }}/create-incident" style="display:inline">
+            <button class="btn" type="submit">Open Incident</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="color:var(--muted)">No matching alerts.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

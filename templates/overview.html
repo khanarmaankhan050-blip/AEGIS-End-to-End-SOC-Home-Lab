@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="header">
+  <div><h1>SOC Overview</h1><div class="sub">Real-time telemetry from SQLite &amp; Splunk Enterprise 10.4.2</div></div>
+  <a class="btn" href="/alerts">View Live Alerts</a>
+</div>
+<div class="kpi-grid">
+  <div class="kpi"><div class="label">Total Alerts</div><div class="val">{{ metrics.total_alerts }}</div></div>
+  <div class="kpi"><div class="label">Critical</div><div class="val" style="color:var(--critical)">{{ metrics.sev_counts.CRITICAL }}</div></div>
+  <div class="kpi"><div class="label">High</div><div class="val" style="color:var(--high)">{{ metrics.sev_counts.HIGH }}</div></div>
+  <div class="kpi"><div class="label">Medium</div><div class="val" style="color:var(--medium)">{{ metrics.sev_counts.MEDIUM }}</div></div>
+  <div class="kpi"><div class="label">Open Incidents</div><div class="val">{{ metrics.open_incidents }}</div></div>
+  <div class="kpi"><div class="label">Detection Rules</div><div class="val">{{ rules_count }}</div></div>
+  <div class="kpi"><div class="label">MTTR (min)</div><div class="val">{{ metrics.mttr_min if metrics.mttr_min is not none else '—' }}</div></div>
+  <div class="kpi"><div class="label">FP Rate</div><div class="val">{{ metrics.fp_rate }}%</div></div>
+</div>
+<div class="chart-grid">
+  <div class="card"><h2>Alerts Over Time</h2><div style="position:relative; height:220px; width:100%;"><canvas id="timelineChart" height="140"></canvas></div></div>
+  <div class="card"><h2>Severity Distribution</h2><div style="position:relative; height:220px; width:100%;"><canvas id="sevChart" height="140"></canvas></div></div>
+</div>
+<div class="card">
+  <h2>Recent Security Alerts</h2>
+  <table>
+    <thead><tr><th>Time</th><th>Severity</th><th>Rule</th><th>Host</th><th>MITRE</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for a in recent_alerts %}
+      <tr>
+        <td>{{ a.timestamp[:19] }}</td>
+        <td><span class="badge b-{{ a.severity }}">{{ a.severity }}</span></td>
+        <td>{{ a.rule_name }}</td>
+        <td>{{ a.hostname or '—' }}</td>
+        <td>{{ a.mitre_id or '—' }}</td>
+        <td>{{ a.status }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="color:var(--muted)">No alerts recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>
+const tl = {{ timeline | tojson }};
+new Chart(document.getElementById('timelineChart'), {
+  type: 'line',
+  data: { labels: tl.map(x => x.bucket.slice(11)), datasets: [{ label: 'Alerts', data: tl.map(x => x.cnt), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.15)', fill: true, tension: 0.3 }] },
+  options: { maintainAspectRatio: false, responsive: true, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#9ca3af' } }, y: { beginAtZero: true, ticks: { color: '#9ca3af' } } } }
+});
+const sev = {{ metrics.sev_counts | tojson }};
+new Chart(document.getElementById('sevChart'), {
+  type: 'doughnut',
+  data: { labels: ['Critical','High','Medium','Low'], datasets: [{ data: [sev.CRITICAL, sev.HIGH, sev.MEDIUM, sev.LOW], backgroundColor: ['#ef4444','#f97316','#eab308','#22c55e'], borderColor: '#0f172a', borderWidth: 2 }] },
+  options: { maintainAspectRatio: false, responsive: true, plugins: { legend: { labels: { color: '#e5e7eb' } } } }
+});
+</script>
+{% endblock %}

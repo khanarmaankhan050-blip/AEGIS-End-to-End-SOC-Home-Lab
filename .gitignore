@@ -1,0 +1,11 @@
+.env
+*.db
+*.log
+*.bak
+__pycache__/
+*.pyc
+.vscode/
+*.db-wal
+*.db-shm
+venv/
+.venv/

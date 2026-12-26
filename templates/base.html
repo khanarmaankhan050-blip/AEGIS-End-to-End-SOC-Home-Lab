@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SOC Operations Console</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">AEGIS SOC <span>Operations Platform</span></div>
+    <a class="nav-link {{ 'active' if active=='overview' }}" href="/">SOC Overview</a>
+    <a class="nav-link {{ 'active' if active=='alerts' }}" href="/alerts">Security Alerts</a>
+    <a class="nav-link {{ 'active' if active=='incidents' }}" href="/incidents">Incident Management</a>
+    <a class="nav-link {{ 'active' if active=='detections' }}" href="/detections">Detection Engineering</a>
+    <a class="nav-link {{ 'active' if active=='threat-intel' }}" href="/module/threat-intel">Threat Intelligence</a>
+    <a class="nav-link {{ 'active' if active=='threat-hunting' }}" href="/module/threat-hunting">Threat Hunting</a>
+    <a class="nav-link {{ 'active' if active=='simulation' }}" href="/module/simulation">Attack Simulation</a>
+    <a class="nav-link {{ 'active' if active=='reports' }}" href="/module/reports">Investigation Reports</a>
+    <a class="nav-link {{ 'active' if active=='health' }}" href="/health">System Health</a>
+    <a class="nav-link {{ 'active' if active=='settings' }}" href="/module/settings">Settings</a>
+  </aside>
+  <main class="main">{% block content %}{% endblock %}</main>
+</body>
+</html>

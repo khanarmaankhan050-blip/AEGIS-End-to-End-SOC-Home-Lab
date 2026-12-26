@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="header"><div><h1>Detection Engineering</h1><div class="sub">{{ rules|length }} MITRE ATT&amp;CK rules loaded from rules.json</div></div></div>
+<div class="card">
+  <table>
+    <thead><tr><th>Rule ID</th><th>Name</th><th>Severity</th><th>MITRE</th><th>Telemetry</th><th>Validated</th></tr></thead>
+    <tbody>
+      {% for r in rules %}
+      <tr>
+        <td><strong>{{ r.id }}</strong></td>
+        <td>{{ r.name }}</td>
+        <td><span class="badge b-{{ r.severity }}">{{ r.severity }}</span></td>
+        <td>{{ r.mitre_id }}</td>
+        <td>{{ r.telemetry }}</td>
+        <td>{{ 'YES' if r.validated else 'PENDING' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

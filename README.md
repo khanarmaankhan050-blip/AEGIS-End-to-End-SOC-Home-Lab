@@ -1,7 +1,7 @@
-# AEGIS — End-to-End SOC Home Lab
+﻿# AEGIS â€” End-to-End SOC Home Lab
 
 **Security Monitoring, Threat Detection & Incident Response**  
-*Built with Splunk Enterprise 10.4.2 • Sysmon • Windows Event Logs • Kali Linux • MITRE ATT&CK • Discord • Python (Flask/SQLite)*
+*Built with Splunk Enterprise 10.4.2 â€¢ Sysmon â€¢ Windows Event Logs â€¢ Kali Linux â€¢ MITRE ATT&CK â€¢ Discord â€¢ Python (Flask/SQLite)*
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20Kali%20Linux-blue)
 ![SIEM](https://img.shields.io/badge/SIEM-Splunk%20Enterprise%2010.4.2-green)
@@ -29,8 +29,7 @@ flowchart LR
     C -->|REST API Polling| D[Python Alert Engine<br/>12 MITRE ATT&CK Rules]
     D -->|Real-Time Alerts| E[Discord Channel<br/>SOAR Notifications]
     D -->|SQLite Deduplication| F[Flask SOC Console<br/>Triage, Hunting & Reports]
-
----
+```---
 
 ## 15-Step SOC Walkthrough (Planned Proof-of-Work)
 
@@ -49,3 +48,4 @@ flowchart LR
 13. Playbook execution
 14. Incident closure notes
 15. Health check & summary report
+

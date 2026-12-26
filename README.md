@@ -29,3 +29,23 @@ flowchart LR
     C -->|REST API Polling| D[Python Alert Engine<br/>12 MITRE ATT&CK Rules]
     D -->|Real-Time Alerts| E[Discord Channel<br/>SOAR Notifications]
     D -->|SQLite Deduplication| F[Flask SOC Console<br/>Triage, Hunting & Reports]
+
+---
+
+## 15-Step SOC Walkthrough (Planned Proof-of-Work)
+
+1. Kali network scan
+2. Sysmon telemetry capture
+3. Splunk log ingestion
+4. Detection rule match
+5. Discord webhook alert
+6. Flask console overview
+7. Alerts queue review
+8. Incident creation
+9. MITRE ATT&CK mapping
+10. Threat intel enrichment
+11. Threat hunting query
+12. Simulation run
+13. Playbook execution
+14. Incident closure notes
+15. Health check & summary report

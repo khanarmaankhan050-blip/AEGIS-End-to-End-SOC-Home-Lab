@@ -28,7 +28,7 @@ flowchart LR
     C -->|REST API Polling| D[Python Alert Engine<br/>12 MITRE ATT&CK Rules]
     D -->|Real-Time Alerts| E[Discord Channel<br/>SOAR Notifications]
     D -->|SQLite Deduplication| F[Flask SOC Console<br/>Triage, Hunting & Reports]
-    ```
+```
 ---
 
 ## 15-Step SOC Walkthrough (Planned Proof-of-Work)

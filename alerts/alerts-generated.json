@@ -1,0 +1,15 @@
+[
+  {
+    "alert_id": "ALT-010-001",
+    "rule_id": "soc-lab-009-auth-proc",
+    "title": "Brute Force Attempt & Suspicious Process Chain",
+    "severity": "medium",
+    "correlated_events": 48291,
+    "source_export": "screenshots/step-08-splunk-search/splunk-hunting-results.csv",
+    "target_host": "HOST-REDACTED",
+    "source_ip": "IP-REDACTED",
+    "event_ids": [4625, 1, 3, 22],
+    "mitre_attack": ["T1110", "T1059"],
+    "status": "new"
+  }
+]

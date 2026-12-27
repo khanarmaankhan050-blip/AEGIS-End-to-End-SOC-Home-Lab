@@ -1,4 +1,5 @@
 .env
+soc_platform
 *.db
 *.log
 *.bak

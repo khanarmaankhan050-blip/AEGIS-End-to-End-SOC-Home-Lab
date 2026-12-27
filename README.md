@@ -41,10 +41,10 @@ flowchart LR
 6. Flask console overview
 7. Alerts queue review
 8. Incident creation
-9. MITRE ATT&CK mapping
+9. MITRE ATT&CK mapping & Splunk detection evidence
 10. Threat intel enrichment
 11. Threat hunting query
 12. Simulation run
 13. Playbook execution
-14. Incident closure notes
+14. Closure notes & SOC overview dashboard
 15. Health check & summary report
